@@ -78,10 +78,7 @@
       color: var(--accent-contrast);
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 1.15rem;
-    }
+    header h1 { margin: 0; font-size: 1.15rem; }
 
     select, input, button, textarea {
       font: inherit;
@@ -114,8 +111,18 @@
 
     .row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
       gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      color: var(--muted);
     }
 
     .kpis {
@@ -124,8 +131,14 @@
       gap: 8px;
     }
 
+    .kpis-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
     @media (max-width: 540px) {
-      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .kpis, .kpis-3 { grid-template-columns: repeat(2, 1fr); }
     }
 
     .kpi {
@@ -138,7 +151,7 @@
     .kpi .label { font-size: 0.78rem; color: var(--muted); }
     .kpi .val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
 
-    input, textarea {
+    input, select.form-select, textarea {
       width: 100%;
       padding: 10px 12px;
       background: rgba(127, 127, 127, 0.08);
@@ -163,26 +176,9 @@
     .muted { color: var(--muted); font-size: 0.92rem; }
     .big { font-size: 1.8rem; font-weight: 700; margin: 0; }
 
-    .gauge-wrap {
-      display: grid;
-      place-items: center;
-      gap: 6px;
-    }
-
-    #gaugeCanvas {
-      width: 100%;
-      max-width: 360px;
-      height: 185px;
-      display: block;
-    }
-
-    .gauge-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .gauge-wrap { display: grid; place-items: center; gap: 6px; }
+    #gaugeCanvas { width: 100%; max-width: 360px; height: 185px; display: block; }
+    .gauge-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     #mainChart {
       width: 100%;
@@ -193,14 +189,7 @@
       background: rgba(127, 127, 127, 0.04);
     }
 
-    ul {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      gap: 8px;
-    }
-
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
     li {
       display: flex;
       justify-content: space-between;
@@ -211,17 +200,8 @@
       border: 1px solid var(--border);
     }
 
-    .check-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .check-item input[type="checkbox"] {
-      width: 20px;
-      height: 20px;
-      margin: 0;
-    }
+    .check-item { display: flex; align-items: center; gap: 10px; }
+    .check-item input[type="checkbox"] { width: 20px; height: 20px; margin: 0; }
 
     nav {
       position: fixed;
@@ -280,7 +260,6 @@
 
   <main>
     <section id="tab-journal" class="tab active">
-      <!-- 1. Jauge en premier -->
       <div class="card">
         <div class="gauge-meta">
           <div>
@@ -301,7 +280,6 @@
         </div>
       </div>
 
-      <!-- 2. Ajout repas + liste -->
       <div class="card">
         <h2 style="margin:0;font-size:1.05rem;">Repas du jour</h2>
         <form id="mealForm" class="row">
@@ -315,27 +293,18 @@
         <ul id="mealList"></ul>
       </div>
 
-      <!-- 3. Graphique 7 jours -->
       <div class="card">
         <h2 style="margin:0;font-size:1.05rem;">Historique 7 jours (calories & poids)</h2>
         <canvas id="mainChart" width="700" height="190"></canvas>
         <span class="muted">Barres : calories journalières · Pointillés : historique de poids</span>
       </div>
 
-      <!-- 4. Mensurations & pesée -->
       <div class="card">
-        <h2 style="margin:0;font-size:1.05rem;">Mensurations & pesée</h2>
-        <form id="weightForm" class="row">
-          <input id="weightInput" type="number" step="0.1" placeholder="Poids (kg)" required />
-          <input id="waistInput" type="number" step="0.1" placeholder="Tour de taille (cm)" />
-          <input id="heightInput" type="number" placeholder="Taille (cm)" />
-          <button type="submit">Enregistrer pesée</button>
-        </form>
-        <p class="muted" id="metricsSummary" style="margin:0;">IMC : - · Ratio taille/hauteur : -</p>
+        <h2 style="margin:0;font-size:1.05rem;">Historique des pesées</h2>
+        <p class="muted" id="journalCorpulence" style="margin:0;">Poids : - · IMC : - · Ratio : -</p>
         <ul id="weightHistory"></ul>
       </div>
 
-      <!-- 5. Checklist -->
       <div class="card">
         <h2 style="margin:0;font-size:1.05rem;">Checklist</h2>
         <ul id="checklist"></ul>
@@ -368,8 +337,52 @@
 
     <section id="tab-profil" class="tab">
       <div class="card">
-        <h2 style="margin:0;font-size:1.05rem;">Profil & Objectifs</h2>
-        <input id="goalKcal" type="number" min="500" placeholder="Objectif journalier (kcal)" />
+        <h2 style="margin:0;font-size:1.05rem;">Profil, Corpulence & Objectifs</h2>
+        <form id="profileForm" style="display:grid;gap:12px;">
+          <div class="row">
+            <div class="field">
+              <label for="goalKcal">Objectif journalier (kcal)</label>
+              <input id="goalKcal" type="number" min="500" max="10000" step="50" inputmode="numeric" required />
+            </div>
+            <div class="field">
+              <label for="sexSelect">Sexe</label>
+              <select id="sexSelect" class="form-select">
+                <option value="male">Homme</option>
+                <option value="female">Femme</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ageInput">Âge (ans)</label>
+              <input id="ageInput" type="number" min="10" max="120" inputmode="numeric" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label for="weightInput">Poids (kg)</label>
+              <input id="weightInput" type="number" step="0.1" min="20" max="350" inputmode="decimal" required />
+            </div>
+            <div class="field">
+              <label for="heightInput">Taille (cm)</label>
+              <input id="heightInput" type="number" step="1" min="100" max="250" inputmode="numeric" required />
+            </div>
+            <div class="field">
+              <label for="waistInput">Tour de taille (cm)</label>
+              <input id="waistInput" type="number" step="0.1" min="40" max="250" inputmode="decimal" />
+            </div>
+          </div>
+
+          <button type="submit">Enregistrer le profil & la pesée</button>
+        </form>
+
+        <div class="kpis-3">
+          <div class="kpi"><div class="label">IMC</div><div class="val" id="imcVal">-</div></div>
+          <div class="kpi"><div class="label">Ratio taille/hauteur</div><div class="val" id="ratioVal">-</div></div>
+          <div class="kpi"><div class="label">Métabolisme (BMR)</div><div class="val" id="bmrVal">-</div></div>
+        </div>
+
+        <p class="muted" id="profileSavedMsg" style="margin:0;">Données enregistrées localement.</p>
+
         <div class="row">
           <button class="secondary" id="exportBtn" type="button">Exporter JSON</button>
           <label class="secondary" style="display:flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;cursor:pointer;">
@@ -441,7 +454,7 @@
         { id: "water", label: "2L d'eau", done: false },
         { id: "protein", label: "Apport protéines", done: false }
       ],
-      metrics: { weight: 70, waist: 80, height: 175 },
+      metrics: { weight: 70, waist: 80, height: 175, age: 30, sex: "male" },
       goalKcal: 2000
     };
 
@@ -475,7 +488,7 @@
         btn.classList.add("active");
         document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
         if (btn.dataset.tab === "journal") {
-          drawGauge();
+          drawGauge(state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0), Number(state.goalKcal || 2000));
           drawChart();
         }
       });
@@ -489,16 +502,11 @@
       const text = styles.getPropertyValue("--text").trim() || "#f3f4f6";
       const muted = styles.getPropertyValue("--muted").trim() || "#9ca3af";
 
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      const cx = w / 2;
-      const cy = h - 22;
-      const radius = Math.min(w * 0.42, h - 36);
-      const lineW = 20;
+      const cx = w / 2, cy = h - 22, radius = Math.min(w * 0.42, h - 36), lineW = 20;
 
-      // Fond de la jauge (demi-cercle)
       ctx.beginPath();
       ctx.arc(cx, cy, radius, Math.PI, 0, false);
       ctx.strokeStyle = "rgba(127, 127, 127, 0.22)";
@@ -506,7 +514,6 @@
       ctx.lineCap = "round";
       ctx.stroke();
 
-      // Remplissage proportionnel (plafonné visuellement à 100% pour l'arc)
       const ratio = goal > 0 ? total / goal : 0;
       const clamped = Math.max(0, Math.min(1, ratio));
       ctx.beginPath();
@@ -516,7 +523,6 @@
       ctx.lineCap = "round";
       ctx.stroke();
 
-      // Pourcentage au centre
       ctx.fillStyle = text;
       ctx.font = "700 28px system-ui";
       ctx.textAlign = "center";
@@ -535,12 +541,10 @@
       const accent2 = styles.getPropertyValue("--accent-2").trim() || "#38bdf8";
       const muted = styles.getPropertyValue("--muted").trim() || "#9ca3af";
 
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.width, h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      const labels = [];
-      const kcalSeries = [];
+      const labels = [], kcalSeries = [];
       for (let i = 6; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
@@ -550,8 +554,7 @@
       }
 
       const padL = 44, padR = 44, padT = 18, padB = 28;
-      const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
       const maxKcal = Math.max(Number(state.goalKcal || 2000), ...kcalSeries, 100);
 
       ctx.strokeStyle = "rgba(127,127,127,0.22)";
@@ -593,9 +596,7 @@
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         weights.forEach((item, idx) => {
-          const x = weights.length === 1
-            ? padL + plotW / 2
-            : padL + (plotW * idx) / (weights.length - 1);
+          const x = weights.length === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (weights.length - 1);
           const y = padT + plotH - ((Number(item.weight) - minW) / spanW) * plotH;
           if (idx === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
@@ -640,14 +641,26 @@
         mealList.appendChild(li);
       });
 
-      document.getElementById("weightInput").value = state.metrics.weight || "";
-      document.getElementById("waistInput").value = state.metrics.waist || "";
-      document.getElementById("heightInput").value = state.metrics.height || "";
+      const m = state.metrics;
+      document.getElementById("goalKcal").value = goal;
+      document.getElementById("sexSelect").value = m.sex || "male";
+      document.getElementById("ageInput").value = m.age || "";
+      document.getElementById("weightInput").value = m.weight || "";
+      document.getElementById("heightInput").value = m.height || "";
+      document.getElementById("waistInput").value = m.waist || "";
 
-      const hMeters = Number(state.metrics.height || 0) / 100;
-      const imc = hMeters > 0 ? (Number(state.metrics.weight || 0) / (hMeters * hMeters)).toFixed(1) : "-";
-      const ratio = Number(state.metrics.height || 0) > 0 ? (Number(state.metrics.waist || 0) / Number(state.metrics.height)).toFixed(2) : "-";
-      document.getElementById("metricsSummary").textContent = `IMC : ${imc} · Ratio taille/hauteur : ${ratio}`;
+      const hMeters = Number(m.height || 0) / 100;
+      const imc = hMeters > 0 ? (Number(m.weight || 0) / (hMeters * hMeters)).toFixed(1) : "-";
+      const ratio = Number(m.height || 0) > 0 ? (Number(m.waist || 0) / Number(m.height)).toFixed(2) : "-";
+      const bmr = (Number(m.weight || 0) > 0 && Number(m.height || 0) > 0 && Number(m.age || 0) > 0)
+        ? Math.round(10 * Number(m.weight) + 6.25 * Number(m.height) - 5 * Number(m.age) + (m.sex === "female" ? -161 : 5))
+        : null;
+
+      document.getElementById("imcVal").textContent = imc;
+      document.getElementById("ratioVal").textContent = ratio;
+      document.getElementById("bmrVal").textContent = bmr ? `${bmr} kcal` : "-";
+      document.getElementById("journalCorpulence").textContent =
+        `Poids : ${m.weight || "-"} kg · Taille : ${m.height || "-"} cm · IMC : ${imc} · Ratio : ${ratio}`;
 
       const weightHistory = document.getElementById("weightHistory");
       weightHistory.innerHTML = "";
@@ -706,10 +719,41 @@
         recipeList.appendChild(li);
       });
 
-      document.getElementById("goalKcal").value = goal;
       drawGauge(total, goal);
       drawChart();
     }
+
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const goal = Math.max(500, Number(document.getElementById("goalKcal").value || 2000));
+      const sex = document.getElementById("sexSelect").value;
+      const age = Number(document.getElementById("ageInput").value || 0);
+      const weight = Number(document.getElementById("weightInput").value || 0);
+      const height = Number(document.getElementById("heightInput").value || 0);
+      const waist = Number(document.getElementById("waistInput").value || 0);
+
+      state.goalKcal = goal;
+      state.metrics = {
+        weight: weight || state.metrics.weight,
+        height: height || state.metrics.height,
+        waist: waist || state.metrics.waist,
+        age: age || state.metrics.age,
+        sex
+      };
+
+      if (weight > 0) {
+        const key = todayKey();
+        const last = state.weightHistory[state.weightHistory.length - 1];
+        if (!last || last.date !== key || Number(last.weight) !== weight) {
+          state.weightHistory.push({ date: key, weight });
+        }
+      }
+
+      save();
+      render();
+      document.getElementById("profileSavedMsg").textContent =
+        `Profil enregistré : ${goal} kcal · ${weight} kg · ${height} cm.`;
+    });
 
     document.getElementById("mealForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -721,18 +765,6 @@
       if (!name || !kcal) return;
       state.meals.push({ name, kcal, p, c, f });
       e.target.reset();
-      save();
-      render();
-    });
-
-    document.getElementById("weightForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const weight = Number(document.getElementById("weightInput").value || 0);
-      const waist = Number(document.getElementById("waistInput").value || 0);
-      const height = Number(document.getElementById("heightInput").value || 0);
-      if (!weight) return;
-      state.metrics = { weight, waist: waist || state.metrics.waist, height: height || state.metrics.height };
-      state.weightHistory.push({ date: todayKey(), weight });
       save();
       render();
     });
@@ -755,12 +787,6 @@
       if (!name || !notes) return;
       state.recipes.push({ name, notes });
       e.target.reset();
-      save();
-      render();
-    });
-
-    document.getElementById("goalKcal").addEventListener("input", (e) => {
-      state.goalKcal = Number(e.target.value || 2000);
       save();
       render();
     });
