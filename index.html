@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="violet">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,161 +15,451 @@
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #a855f7;
-      --border: rgba(255,255,255,0.09);
+      --accent-contrast: #ffffff;
+      --border: rgba(255, 255, 255, 0.09);
     }
-    [data-theme="emerald"] { --bg: #071310; --card: #0e221c; --accent: #10b981; }
-    [data-theme="indigo"]  { --bg: #f4f6fb; --card: #ffffff; --text: #111827; --muted: #4b5563; --accent: #4f46e5; --border: rgba(17,24,39,0.1); }
-    [data-theme="sage"]    { --bg: #f5f2eb; --card: #fffdf9; --text: #1f2924; --muted: #57635c; --accent: #5f7d6a; --border: rgba(31,41,36,0.12); }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
-    header { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-    main { max-width: 680px; margin: 0 auto; padding: 16px; display: grid; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    input, select, textarea, button { border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px; font-size: 14px; }
-    input, select, textarea { background: transparent; color: var(--text); flex: 1; min-width: 110px; }
-    button { background: var(--accent); color: #fff; border: none; font-weight: 600; cursor: pointer; }
-    button.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); }
-    nav button { background: transparent; color: var(--muted); border-radius: 0; padding: 10px 4px; font-size: 11px; }
-    nav button.active { color: var(--accent); }
-    .muted { color: var(--muted); font-size: 13px; }
-    ul { padding-left: 18px; margin: 8px 0 0; }
+    [data-theme="emerald"] {
+      --bg: #071310;
+      --card: #0f221d;
+      --text: #ecfdf5;
+      --muted: #86efac;
+      --accent: #10b981;
+      --accent-contrast: #042f2e;
+      --border: rgba(16, 185, 129, 0.22);
+    }
+
+    [data-theme="indigo"] {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --accent: #4f46e5;
+      --accent-contrast: #ffffff;
+      --border: rgba(17, 24, 39, 0.12);
+    }
+
+    [data-theme="sage"] {
+      --bg: #f5f2eb;
+      --card: #fffdf8;
+      --text: #1f2937;
+      --muted: #57534e;
+      --accent: #4d7c0f;
+      --accent-contrast: #ffffff;
+      --border: rgba(31, 41, 55, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    select, input, button, textarea {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    header select {
+      padding: 6px 10px;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(127, 127, 127, 0.08);
+      color: var(--text);
+    }
+
+    button {
+      padding: 10px 14px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .big { font-size: 1.8rem; font-weight: 700; margin: 0; }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+    }
+
+    nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--card);
+      border-top: 1px solid var(--border);
+    }
+
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border-radius: 0;
+      padding: 12px 6px;
+      font-size: 0.85rem;
+    }
+
+    nav button.active {
+      color: var(--accent);
+      box-shadow: inset 0 2px 0 var(--accent);
+    }
+
+    .tab { display: none; }
+    .tab.active { display: grid; gap: 14px; }
   </style>
 </head>
 <body>
   <header>
-    <strong>NutriSuivi</strong>
+    <h1>NutriSuivi</h1>
     <select id="themeSelect" aria-label="Thème">
       <option value="violet">Violet Nuit</option>
-      <option value="emerald">Émeraude Forêt</option>
-      <option value="indigo">Clair Indigo</option>
-      <option value="sage">Sable &amp; Sauge</option>
+      <option value="emerald">Émeraude</option>
+      <option value="indigo">Indigo Clair</option>
+      <option value="sage">Sauge</option>
     </select>
   </header>
 
-  <main id="app"></main>
+  <main>
+    <section id="tab-journal" class="tab active">
+      <div class="card">
+        <span class="muted">Calories du jour</span>
+        <p class="big" id="totalKcal">0 kcal</p>
+        <form id="mealForm" class="row">
+          <input id="mealName" placeholder="Repas" required />
+          <input id="mealKcal" type="number" min="1" placeholder="kcal" required />
+          <button type="submit">Ajouter</button>
+        </form>
+        <ul id="mealList"></ul>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Mensurations</h2>
+        <div class="row">
+          <input id="weightInput" type="number" step="0.1" placeholder="Poids (kg)" />
+          <input id="waistInput" type="number" step="0.1" placeholder="Tour de taille (cm)" />
+          <input id="heightInput" type="number" placeholder="Taille (cm)" />
+        </div>
+        <p class="muted" id="metricsSummary">IMC : - · Ratio : -</p>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Checklist</h2>
+        <ul id="checklist"></ul>
+      </div>
+    </section>
+
+    <section id="tab-sport" class="tab">
+      <div class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Sport</h2>
+        <form id="sportForm" class="row">
+          <input id="sportName" placeholder="Séance (ex. Course)" required />
+          <input id="sportMin" type="number" min="1" placeholder="Minutes" required />
+          <button type="submit">Ajouter</button>
+        </form>
+        <ul id="sportList"></ul>
+      </div>
+    </section>
+
+    <section id="tab-recettes" class="tab">
+      <div class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Recettes</h2>
+        <form id="recipeForm" class="row">
+          <input id="recipeName" placeholder="Nom de recette" required />
+          <input id="recipeNotes" placeholder="Ingrédients / kcal" required />
+          <button type="submit">Enregistrer</button>
+        </form>
+        <ul id="recipeList"></ul>
+      </div>
+    </section>
+
+    <section id="tab-profil" class="tab">
+      <div class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Profil & Objectifs</h2>
+        <input id="goalKcal" type="number" min="500" placeholder="Objectif journalier (kcal)" />
+        <button class="secondary" id="exportBtn" type="button">Exporter JSON</button>
+      </div>
+    </section>
+
+    <section id="tab-infos" class="tab">
+      <div class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Infos & Conseils</h2>
+        <p class="muted" style="margin:0;">
+          Données stockées localement sur cet appareil (localStorage). Pense à incrémenter la version dans sw.js à chaque mise à jour.
+        </p>
+      </div>
+    </section>
+  </main>
 
   <nav>
-    <button data-tab="journal" class="active">Journal</button>
-    <button data-tab="sport">Sport</button>
-    <button data-tab="recipes">Recettes</button>
-    <button data-tab="profile">Profil</button>
-    <button data-tab="info">Infos</button>
+    <button data-tab="journal" class="active" type="button">Journal</button>
+    <button data-tab="sport" type="button">Sport</button>
+    <button data-tab="recettes" type="button">Recettes</button>
+    <button data-tab="profil" type="button">Profil</button>
+    <button data-tab="infos" type="button">Infos</button>
   </nav>
 
   <script>
-    const KEY = "nutrisuivi_data_v1";
-    const state = Object.assign({
+    const STORAGE_KEY = "nutrisuivi_data_v1";
+    const defaultData = {
       theme: "violet",
-      tab: "journal",
       meals: [],
       sports: [],
       recipes: [],
-      profile: { weight: 70, height: 175, waist: 80 },
       checklist: [
-        { id: 1, text: "Boire 1,5 L d'eau", done: false },
-        { id: 2, text: "Vérifier l'apport protéines", done: false }
-      ]
-    }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+        { id: "water", label: "2L d'eau", done: false },
+        { id: "protein", label: "Apport protéines", done: false }
+      ],
+      metrics: { weight: 70, waist: 80, height: 175 },
+      goalKcal: 2000
+    };
 
-    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const state = { ...defaultData, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+    state.metrics = { ...defaultData.metrics, ...(state.metrics || {}) };
+
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    const themeSelect = document.getElementById("themeSelect");
     const applyTheme = () => {
       document.documentElement.dataset.theme = state.theme;
-      document.getElementById("themeSelect").value = state.theme;
+      themeSelect.value = state.theme;
     };
+    themeSelect.addEventListener("change", () => {
+      state.theme = themeSelect.value;
+      save();
+      applyTheme();
+    });
+
+    document.querySelectorAll("nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
 
     function render() {
       applyTheme();
-      const app = document.getElementById("app");
-      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
 
-      if (state.tab === "journal") {
-        const total = state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0);
-        app.innerHTML = `
-          <div class="card">
-            <div class="muted">Calories du jour</div>
-            <h2 style="margin:4px 0">${total} kcal</h2>
-            <div class="row">
-              <input id="mealName" placeholder="Repas" />
-              <input id="mealKcal" type="number" placeholder="kcal" />
-              <button onclick="addMeal()">Ajouter</button>
-            </div>
-            <ul>${state.meals.map(m => `<li>${m.name} — ${m.kcal} kcal</li>`).join("")}</ul>
-          </div>`;
-      } else if (state.tab === "sport") {
-        const burned = state.sports.reduce((s, x) => s + Number(x.kcal || 0), 0);
-        app.innerHTML = `
-          <div class="card">
-            <div class="muted">Dépense sport (estimation)</div>
-            <h2 style="margin:4px 0">${burned} kcal</h2>
-            <div class="row">
-              <input id="sportName" placeholder="Activité (ex. Marche)" />
-              <input id="sportMet" type="number" step="0.1" value="4.0" placeholder="MET" />
-              <input id="sportMin" type="number" value="30" placeholder="Minutes" />
-              <button onclick="addSport()">Ajouter</button>
-            </div>
-            <ul>${state.sports.map(s => `<li>${s.name} (${s.min} min) — ${s.kcal} kcal</li>`).join("")}</ul>
-          </div>`;
-      } else if (state.tab === "recipes") {
-        app.innerHTML = `
-          <div class="card">
-            <h3>Importer une recette (texte)</h3>
-            <textarea id="recipeText" rows="4" placeholder="Colle un titre et des ingrédients..."></textarea>
-            <div class="row"><button onclick="addRecipe()">Enregistrer</button></div>
-            <ul>${state.recipes.map(r => `<li>${r}</li>`).join("")}</ul>
-          </div>`;
-      } else if (state.tab === "profile") {
-        const h = Number(state.profile.height || 175) / 100;
-        const bmi = (Number(state.profile.weight || 70) / (h * h)).toFixed(1);
-        const whtr = (Number(state.profile.waist || 80) / Number(state.profile.height || 175)).toFixed(2);
-        app.innerHTML = `
-          <div class="card">
-            <h3>Mensurations</h3>
-            <div class="row">
-              <input id="pWeight" type="number" value="${state.profile.weight}" placeholder="Poids (kg)" />
-              <input id="pHeight" type="number" value="${state.profile.height}" placeholder="Taille (cm)" />
-              <input id="pWaist" type="number" value="${state.profile.waist}" placeholder="Tour de taille (cm)" />
-              <button onclick="saveProfile()">Sauver</button>
-            </div>
-            <p class="muted">IMC : <strong>${bmi}</strong> · Ratio taille/taille : <strong>${whtr}</strong></p>
-          </div>
-          <div class="card">
-            <h3>Checklist</h3>
-            ${state.checklist.map(c => `<label style="display:block;margin:6px 0"><input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleCheck(${c.id})"> ${c.text}</label>`).join("")}
-          </div>`;
-      } else {
-        app.innerHTML = `<div class="card"><h3>Infos &amp; Conseils</h3><p class="muted">Données stockées localement sur cet appareil (localStorage). Pense à incrémenter la version dans sw.js à chaque mise à jour.</p></div>`;
-      }
+      const total = state.meals.reduce((sum, m) => sum + Number(m.kcal || 0), 0);
+      document.getElementById("totalKcal").textContent = `${total} kcal`;
+
+      const mealList = document.getElementById("mealList");
+      mealList.innerHTML = "";
+      state.meals.forEach((m, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${m.name} · <strong>${m.kcal} kcal</strong></span>`;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.className = "secondary";
+        del.onclick = () => { state.meals.splice(i, 1); save(); render(); };
+        li.appendChild(del);
+        mealList.appendChild(li);
+      });
+
+      const w = document.getElementById("weightInput");
+      const waist = document.getElementById("waistInput");
+      const h = document.getElementById("heightInput");
+      w.value = state.metrics.weight || "";
+      waist.value = state.metrics.waist || "";
+      h.value = state.metrics.height || "";
+
+      const hMeters = Number(state.metrics.height || 0) / 100;
+      const imc = hMeters > 0 ? (Number(state.metrics.weight || 0) / (hMeters * hMeters)).toFixed(1) : "-";
+      const ratio = Number(state.metrics.height || 0) > 0 ? (Number(state.metrics.waist || 0) / Number(state.metrics.height)).toFixed(2) : "-";
+      document.getElementById("metricsSummary").textContent = `IMC : ${imc} · Ratio taille/hauteur : ${ratio}`;
+
+      const checklist = document.getElementById("checklist");
+      checklist.innerHTML = "";
+      state.checklist.forEach((item) => {
+        const li = document.createElement("li");
+        const wrap = document.createElement("label");
+        wrap.className = "check-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = item.done;
+        cb.onchange = () => { item.done = cb.checked; save(); };
+        const span = document.createElement("span");
+        span.textContent = item.label;
+        wrap.append(cb, span);
+        li.appendChild(wrap);
+        checklist.appendChild(li);
+      });
+
+      const sportList = document.getElementById("sportList");
+      sportList.innerHTML = "";
+      state.sports.forEach((s, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${s.name} · ${s.minutes} min</span>`;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.className = "secondary";
+        del.onclick = () => { state.sports.splice(i, 1); save(); render(); };
+        li.appendChild(del);
+        sportList.appendChild(li);
+      });
+
+      const recipeList = document.getElementById("recipeList");
+      recipeList.innerHTML = "";
+      state.recipes.forEach((r, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span><strong>${r.name}</strong> — ${r.notes}</span>`;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.className = "secondary";
+        del.onclick = () => { state.recipes.splice(i, 1); save(); render(); };
+        li.appendChild(del);
+        recipeList.appendChild(li);
+      });
+
+      document.getElementById("goalKcal").value = state.goalKcal;
     }
 
-    window.addMeal = () => {
-      const name = mealName.value.trim(); const kcal = Number(mealKcal.value);
+    document.getElementById("mealForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("mealName").value.trim();
+      const kcal = Number(document.getElementById("mealKcal").value);
       if (!name || !kcal) return;
-      state.meals.push({ name, kcal }); save(); render();
-    };
-    window.addSport = () => {
-      const name = sportName.value.trim(); const met = Number(sportMet.value || 4); const min = Number(sportMin.value || 30);
-      if (!name) return;
-      const kcal = Math.round(met * Number(state.profile.weight || 70) * (min / 60));
-      state.sports.push({ name, min, kcal }); save(); render();
-    };
-    window.addRecipe = () => {
-      const t = recipeText.value.trim(); if (!t) return;
-      state.recipes.push(t.split("\n")[0].slice(0, 80)); save(); render();
-    };
-    window.saveProfile = () => {
-      state.profile = { weight: Number(pWeight.value || 70), height: Number(pHeight.value || 175), waist: Number(pWaist.value || 80) };
-      save(); render();
-    };
-    window.toggleCheck = (id) => {
-      const item = state.checklist.find(c => c.id === id);
-      if (item) { item.done = !item.done; save(); }
-    };
+      state.meals.push({ name, kcal });
+      e.target.reset();
+      save();
+      render();
+    });
 
-    themeSelect.addEventListener("change", e => { state.theme = e.target.value; save(); applyTheme(); });
-    document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; save(); render(); }));
+    ["weightInput", "waistInput", "heightInput"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        state.metrics.weight = Number(document.getElementById("weightInput").value || 0);
+        state.metrics.waist = Number(document.getElementById("waistInput").value || 0);
+        state.metrics.height = Number(document.getElementById("heightInput").value || 0);
+        save();
+        render();
+      });
+    });
+
+    document.getElementById("sportForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("sportName").value.trim();
+      const minutes = Number(document.getElementById("sportMin").value);
+      if (!name || !minutes) return;
+      state.sports.push({ name, minutes });
+      e.target.reset();
+      save();
+      render();
+    });
+
+    document.getElementById("recipeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("recipeName").value.trim();
+      const notes = document.getElementById("recipeNotes").value.trim();
+      if (!name || !notes) return;
+      state.recipes.push({ name, notes });
+      e.target.reset();
+      save();
+      render();
+    });
+
+    document.getElementById("goalKcal").addEventListener("input", (e) => {
+      state.goalKcal = Number(e.target.value || 2000);
+      save();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "nutrisuivi-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
     render();
 
     if ("serviceWorker" in navigator) {
