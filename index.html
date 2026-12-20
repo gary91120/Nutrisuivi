@@ -160,11 +160,26 @@
       border: 1px solid var(--border);
     }
 
+    button.recording {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
     .muted { color: var(--muted); font-size: 0.92rem; }
     .big { font-size: 1.8rem; font-weight: 700; margin: 0; }
 
-    .gauge-wrap { display: grid; place-items: center; gap: 6px; }
-    #gaugeCanvas { width: 100%; max-width: 360px; height: 185px; display: block; }
+    .gauge-wrap {
+      display: grid;
+      place-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    #gaugeCanvas {
+      width: 100%;
+      max-width: 360px;
+      height: 185px;
+      display: block;
+    }
     .gauge-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     #mainChart {
@@ -269,10 +284,14 @@
       </div>
 
       <div class="card">
-        <h2 style="margin:0;font-size:1.05rem;">Saisie Rapide IA (Haute Précision)</h2>
-        <p class="muted" style="margin:0;">Décris tout ce que tu as mangé ou prévu de manger avec les grammages. L'IA calcule et ajoute automatiquement au journal.</p>
+        <h2 style="margin:0;font-size:1.05rem;">Saisie Vocale & IA (Haute Précision)</h2>
+        <p class="muted" style="margin:0;">Appuie sur <strong>Dicter le repas</strong>, décris ce que tu as mangé ou prévu de manger avec les grammages, puis calcule.</p>
         <textarea id="aiMealText" rows="2" placeholder="Ex: 150g de blanc de poulet cuit, 120g de riz basmati cuit, 10g d'huile d'olive..."></textarea>
-        <button id="aiMealBtn" type="button">Calculer et ajouter au journal</button>
+        <div class="row">
+          <button id="voiceMealBtn" type="button" class="secondary">Dicter le repas</button>
+          <button id="aiMealBtn" type="button">Calculer et ajouter au journal</button>
+        </div>
+        <span class="muted" id="voiceStatus">Prêt pour la dictée vocale.</span>
       </div>
 
       <div class="card">
@@ -400,4 +419,794 @@
               <label for="targetC">Cible glucides (g)</label>
               <input id="targetC" type="number" min="0" max="900" inputmode="numeric" />
             </div>
-            <div class
+            <div class="field">
+              <label for="targetF">Cible lipides (g)</label>
+              <input id="targetF" type="number" min="10" max="300" inputmode="numeric" />
+            </div>
+          </div>
+
+          <div class="row">
+            <button type="button" class="secondary" id="calcMacrosBtn">Calculer auto kcal & macros</button>
+            <button type="submit">Enregistrer le profil & la pesée</button>
+          </div>
+        </form>
+
+        <div class="kpis-3">
+          <div class="kpi"><div class="label">IMC</div><div class="val" id="imcVal">-</div></div>
+          <div class="kpi"><div class="label">Ratio taille/hauteur</div><div class="val" id="ratioVal">-</div></div>
+          <div class="kpi"><div class="label">Métabolisme (BMR)</div><div class="val" id="bmrVal">-</div></div>
+        </div>
+
+        <p class="muted" id="profileSavedMsg" style="margin:0;">Données enregistrées localement.</p>
+
+        <div class="row">
+          <button class="secondary" id="exportBtn" type="button">Exporter JSON</button>
+          <label class="secondary" style="display:flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;cursor:pointer;">
+            Importer JSON
+            <input id="importInput" type="file" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Coach IA (Gemini)</h2>
+        <p class="muted" style="margin:0;">
+          Copie un résumé prêt pour Gemini, ou utilise ta propre clé API Gemini (stockée uniquement sur cet appareil, jamais sur GitHub).
+        </p>
+        <div class="row">
+          <button type="button" class="secondary" id="copyPromptBtn">Copier résumé pour Gemini</button>
+          <button type="button" id="askAiBtn">Analyser ma journée</button>
+        </div>
+        <div class="field">
+          <label for="geminiKeyInput">Clé API Gemini (optionnel, locale)</label>
+          <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <textarea id="aiOutput" rows="4" readonly placeholder="La réponse de l'IA ou le résumé copié apparaîtra ici..."></textarea>
+      </div>
+    </section>
+
+    <section id="tab-infos" class="tab">
+      <div class="card">
+        <h2 style="margin:0;font-size:1.05rem;">Infos & Conseils</h2>
+        <p class="muted" style="margin:0;">
+          Données stockées localement (localStorage). Ne mets jamais de clé API secrète en dur dans index.html sur GitHub Pages.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Navigation principale">
+    <button data-tab="journal" class="active" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+      <span>Journal</span>
+    </button>
+    <button data-tab="sport" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" />
+      </svg>
+      <span>Sport</span>
+    </button>
+    <button data-tab="recettes" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7" />
+      </svg>
+      <span>Recettes</span>
+    </button>
+    <button data-tab="profil" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M20 21a8 8 0 0 0-16 0" />
+      </svg>
+      <span>Profil</span>
+    </button>
+    <button data-tab="infos" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4M12 8h.01" />
+      </svg>
+      <span>Infos</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "nutrisuivi_data_v1";
+    const GEMINI_KEY_STORAGE = "nutrisuivi_gemini_key_v1";
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+
+    const defaultData = {
+      theme: "violet",
+      days: {},
+      meals: [],
+      sports: [],
+      recipes: [],
+      weightHistory: [],
+      checklist: [
+        { id: "water", label: "2L d'eau", done: false },
+        { id: "protein", label: "Apport protéines", done: false }
+      ],
+      metrics: {
+        weight: 70,
+        waist: 80,
+        height: 175,
+        age: 30,
+        sex: "male",
+        activity: 1.375,
+        goalType: "maintain"
+      },
+      goalKcal: 2000,
+      targets: { p: 140, c: 220, f: 65 }
+    };
+
+    const rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    const state = { ...defaultData, ...rawSaved };
+    state.metrics = { ...defaultData.metrics, ...(rawSaved.metrics || {}) };
+    state.targets = { ...defaultData.targets, ...(rawSaved.targets || {}) };
+    state.days = { ...(rawSaved.days || {}) };
+    state.weightHistory = Array.isArray(rawSaved.weightHistory) ? rawSaved.weightHistory : [];
+    state.checklist = Array.isArray(rawSaved.checklist) ? rawSaved.checklist : [...defaultData.checklist];
+
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    function syncTodayKcal() {
+      state.days[todayKey()] = state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0);
+    }
+
+    function computeAutoTargets(m) {
+      const w = Number(m.weight || 0);
+      const h = Number(m.height || 0);
+      const age = Number(m.age || 0);
+      const activity = Number(m.activity || 1.375);
+      if (!w || !h || !age) return null;
+
+      const bmr = 10 * w + 6.25 * h - 5 * age + (m.sex === "female" ? -161 : 5);
+      const factor = m.goalType === "cut" ? 0.85 : m.goalType === "bulk" ? 1.12 : 1;
+      const kcal = Math.max(1200, Math.round((bmr * activity * factor) / 50) * 50);
+
+      const p = Math.round(w * (m.goalType === "cut" ? 2.0 : 1.8));
+      const f = Math.max(40, Math.round((kcal * 0.28) / 9));
+      const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
+      return { kcal, p, c, f };
+    }
+
+    const themeSelect = document.getElementById("themeSelect");
+    const applyTheme = () => {
+      document.documentElement.dataset.theme = state.theme;
+      themeSelect.value = state.theme;
+    };
+    themeSelect.addEventListener("change", () => {
+      state.theme = themeSelect.value;
+      save();
+      render();
+    });
+
+    document.querySelectorAll("nav button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "journal") {
+          requestAnimationFrame(() => {
+            drawGauge(state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0), Number(state.goalKcal || 2000));
+            drawChart();
+          });
+        }
+      });
+    });
+
+    function drawGauge(total, goal) {
+      const canvas = document.getElementById("gaugeCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const styles = getComputedStyle(document.documentElement);
+      const accent = styles.getPropertyValue("--accent").trim() || "#a855f7";
+      const text = styles.getPropertyValue("--text").trim() || "#f3f4f6";
+      const muted = styles.getPropertyValue("--muted").trim() || "#9ca3af";
+
+      const cssW = canvas.clientWidth || 360;
+      const cssH = canvas.clientHeight || 185;
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const cx = cssW / 2;
+      const cy = cssH - 22;
+      const radius = Math.min(cssW * 0.42, cssH - 36);
+      const lineW = 20;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, Math.PI, 0, false);
+      ctx.strokeStyle = "rgba(127, 127, 127, 0.22)";
+      ctx.lineWidth = lineW;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      const ratio = goal > 0 ? total / goal : 0;
+      const clamped = Math.max(0, Math.min(1, ratio));
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, Math.PI, Math.PI + Math.PI * clamped, false);
+      ctx.strokeStyle = ratio > 1 ? "#ef4444" : accent;
+      ctx.lineWidth = lineW;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      ctx.fillStyle = text;
+      ctx.font = "700 28px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText(`${Math.round(ratio * 100)}%`, cx, cy - 28);
+
+      ctx.fillStyle = muted;
+      ctx.font = "12px system-ui";
+      ctx.fillText(`${total} / ${goal} kcal`, cx, cy - 4);
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById("mainChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const styles = getComputedStyle(document.documentElement);
+      const accent = styles.getPropertyValue("--accent").trim() || "#a855f7";
+      const accent2 = styles.getPropertyValue("--accent-2").trim() || "#38bdf8";
+      const muted = styles.getPropertyValue("--muted").trim() || "#9ca3af";
+
+      const cssW = canvas.clientWidth || 700;
+      const cssH = canvas.clientHeight || 190;
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const labels = [], kcalSeries = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        labels.push(key.slice(5));
+        kcalSeries.push(Number(state.days[key] || 0));
+      }
+
+      const padL = 44, padR = 44, padT = 18, padB = 28;
+      const plotW = cssW - padL - padR, plotH = cssH - padT - padB;
+      const maxKcal = Math.max(Number(state.goalKcal || 2000), ...kcalSeries, 100);
+
+      ctx.strokeStyle = "rgba(127,127,127,0.22)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 3; i++) {
+        const y = padT + (plotH * i) / 3;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(cssW - padR, y);
+        ctx.stroke();
+      }
+
+      const barW = (plotW / 7) * 0.55;
+      kcalSeries.forEach((val, i) => {
+        const x = padL + (plotW * i) / 7 + (plotW / 7 - barW) / 2;
+        const bh = (val / maxKcal) * plotH;
+        const y = padT + plotH - bh;
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.8;
+        ctx.fillRect(x, y, barW, bh);
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = muted;
+        ctx.font = "11px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(labels[i], x + barW / 2, cssH - 8);
+      });
+
+      const weights = state.weightHistory.slice(-7);
+      if (weights.length > 0) {
+        const vals = weights.map((item) => Number(item.weight || 0));
+        const minW = Math.min(...vals) - 1;
+        const maxW = Math.max(...vals) + 1;
+        const spanW = Math.max(maxW - minW, 1);
+
+        ctx.save();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = accent2;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        weights.forEach((item, idx) => {
+          const x = weights.length === 1 ? padL + plotW / 2 : padL + (plotW * idx) / (weights.length - 1);
+          const y = padT + plotH - ((Number(item.weight) - minW) / spanW) * plotH;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function render() {
+      applyTheme();
+      syncTodayKcal();
+
+      const total = state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0);
+      const totalP = state.meals.reduce((s, m) => s + Number(m.p || 0), 0);
+      const totalC = state.meals.reduce((s, m) => s + Number(m.c || 0), 0);
+      const totalF = state.meals.reduce((s, m) => s + Number(m.f || 0), 0);
+      const totalMin = state.sports.reduce((s, sp) => s + Number(sp.minutes || 0), 0);
+      const goal = Number(state.goalKcal || 2000);
+      const diff = goal - total;
+
+      document.getElementById("totalKcal").textContent = `${total} kcal`;
+      document.getElementById("goalStatus").textContent = `Objectif : ${goal} kcal`;
+      document.getElementById("gaugeRemaining").textContent =
+        diff >= 0 ? `Reste : ${diff} kcal` : `Dépassement : +${Math.abs(diff)} kcal`;
+      document.getElementById("totalP").textContent = `${totalP.toFixed(0)} / ${state.targets.p} g`;
+      document.getElementById("totalC").textContent = `${totalC.toFixed(0)} / ${state.targets.c} g`;
+      document.getElementById("totalF").textContent = `${totalF.toFixed(0)} / ${state.targets.f} g`;
+      document.getElementById("totalSportMin").textContent = `${totalMin} min`;
+
+      const mealList = document.getElementById("mealList");
+      mealList.innerHTML = "";
+      state.meals.forEach((m, i) => {
+        const li = document.createElement("li");
+        const macros = (m.p || m.c || m.f) ? ` · P ${m.p || 0}g / G ${m.c || 0}g / L ${m.f || 0}g` : "";
+        li.innerHTML = `<span>${m.name} · <strong>${m.kcal} kcal</strong><span class="muted">${macros}</span></span>`;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.className = "secondary";
+        del.onclick = () => { state.meals.splice(i, 1); save(); render(); };
+        li.appendChild(del);
+        mealList.appendChild(li);
+      });
+
+      const m = state.metrics;
+      document.getElementById("goalType").value = m.goalType || "maintain";
+      document.getElementById("activityLevel").value = String(m.activity || 1.375);
+      document.getElementById("sexSelect").value = m.sex || "male";
+      document.getElementById("ageInput").value = m.age || "";
+      document.getElementById("weightInput").value = m.weight || "";
+      document.getElementById("heightInput").value = m.height || "";
+      document.getElementById("waistInput").value = m.waist || "";
+      document.getElementById("goalKcal").value = goal;
+      document.getElementById("targetP").value = state.targets.p;
+      document.getElementById("targetC").value = state.targets.c;
+      document.getElementById("targetF").value = state.targets.f;
+
+      const hMeters = Number(m.height || 0) / 100;
+      const imc = hMeters > 0 ? (Number(m.weight || 0) / (hMeters * hMeters)).toFixed(1) : "-";
+      const ratio = Number(m.height || 0) > 0 ? (Number(m.waist || 0) / Number(m.height)).toFixed(2) : "-";
+      const bmr = (Number(m.weight || 0) > 0 && Number(m.height || 0) > 0 && Number(m.age || 0) > 0)
+        ? Math.round(10 * Number(m.weight) + 6.25 * Number(m.height) - 5 * Number(m.age) + (m.sex === "female" ? -161 : 5))
+        : null;
+
+      document.getElementById("imcVal").textContent = imc;
+      document.getElementById("ratioVal").textContent = ratio;
+      document.getElementById("bmrVal").textContent = bmr ? `${bmr} kcal` : "-";
+      document.getElementById("journalCorpulence").textContent =
+        `Poids : ${m.weight || "-"} kg · Taille : ${m.height || "-"} cm · IMC : ${imc} · Ratio : ${ratio}`;
+
+      const weightHistory = document.getElementById("weightHistory");
+      weightHistory.innerHTML = "";
+      state.weightHistory.slice().reverse().slice(0, 5).forEach((entry, revIdx) => {
+        const realIdx = state.weightHistory.length - 1 - revIdx;
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${entry.date} · <strong>${entry.weight} kg</strong></span>`;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.className = "secondary";
+        del.onclick = () => { state.weightHistory.splice(realIdx, 1); save(); render(); };
+        li.appendChild(del);
+        weightHistory.appendChild(li);
+      });
+
+      const checklist = document.getElementById("checklist");
+      checklist.innerHTML = "";
+      state.checklist.forEach((item, idx) => {
+        const li = document.createElement("li");
+        const wrap = document.createElement("label");
+        wrap.className = "check-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = item.done;
+        cb.onchange = () => { item.done = cb.checked; save(); };
+        const span = document.createElement("span");
+        span.textContent = item.label;
+        wrap.append(cb, span);
+
+        const actions = document.createElement("div");
+        actions.className = "li-actions";
+        const edit = document.createElement("button");
+        edit.textContent = "Éditer";
+        edit.type = "button";
+        edit.className = "secondary";
+        edit.onclick = () => {
+          const next = prompt("Modifier l'habitude :", item.label);
+          if (next && next.trim()) {
+            state.checklist[idx].label = next.trim();
+            save();
+            render();
+          }
+        };
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.type = "button";
+        del.className = "secondary";
+        del.onclick = () => { state.checklist.splice(idx, 1); save(); render(); };
+
+        actions.append(edit, del);
+        li.append(wrap, actions);
+        checklist.appendChild(li);
+      });
+
+      const sportList = document.getElementById("sportList");
+      sportList.innerHTML = "";
+      state.sports.forEach((s, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${s.name} · ${s.minutes} min</span>`;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.className = "secondary";
+        del.onclick = () => { state.sports.splice(i, 1); save(); render(); };
+        li.appendChild(del);
+        sportList.appendChild(li);
+      });
+
+      const recipeList = document.getElementById("recipeList");
+      recipeList.innerHTML = "";
+      state.recipes.forEach((r, i) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span><strong>${r.name}</strong> — ${r.notes}</span>`;
+        const del = document.createElement("button");
+        del.textContent = "×";
+        del.className = "secondary";
+        del.onclick = () => { state.recipes.splice(i, 1); save(); render(); };
+        li.appendChild(del);
+        recipeList.appendChild(li);
+      });
+
+      drawGauge(total, goal);
+      drawChart();
+    }
+
+    function buildSummaryPrompt() {
+      const total = state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0);
+      const totalP = state.meals.reduce((s, m) => s + Number(m.p || 0), 0);
+      const totalC = state.meals.reduce((s, m) => s + Number(m.c || 0), 0);
+      const totalF = state.meals.reduce((s, m) => s + Number(m.f || 0), 0);
+      const sportMin = state.sports.reduce((s, sp) => s + Number(sp.minutes || 0), 0);
+      const m = state.metrics;
+      return [
+        "Analyse ma journée nutrition/sport de façon concise et actionnable en français :",
+        `- Profil : ${m.sex}, ${m.age || "?"} ans, ${m.weight} kg, ${m.height} cm, tour de taille ${m.waist || "?"} cm, objectif ${m.goalType}`,
+        `- Calories : ${total} / ${state.goalKcal} kcal`,
+        `- Macros : P ${totalP.toFixed(0)}/${state.targets.p}g, G ${totalC.toFixed(0)}/${state.targets.c}g, L ${totalF.toFixed(0)}/${state.targets.f}g`,
+        `- Sport : ${sportMin} min`,
+        `- Repas : ${state.meals.map((x) => `${x.name} (${x.kcal} kcal)`).join(", ") || "aucun"}`
+      ].join("\n");
+    }
+
+    // Dictée vocale du repas
+    const voiceBtn = document.getElementById("voiceMealBtn");
+    const voiceStatus = document.getElementById("voiceStatus");
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "fr-FR";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        voiceBtn.textContent = "Arrêter la dictée";
+        voiceBtn.classList.add("recording");
+        voiceStatus.textContent = "Écoute en cours... décris ton repas.";
+      };
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const textarea = document.getElementById("aiMealText");
+        textarea.value = transcript.trim();
+      };
+
+      recognition.onerror = (event) => {
+        voiceStatus.textContent = "Erreur dictée : " + (event.error || "micro indisponible");
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        voiceBtn.textContent = "Dicter le repas";
+        voiceBtn.classList.remove("recording");
+        if (document.getElementById("aiMealText").value.trim()) {
+          voiceStatus.textContent = "Dictée terminée. Clique sur « Calculer et ajouter au journal ».";
+        } else {
+          voiceStatus.textContent = "Prêt pour la dictée vocale.";
+        }
+      };
+
+      voiceBtn.addEventListener("click", () => {
+        if (isRecording) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch {
+            voiceStatus.textContent = "Impossible de démarrer le micro.";
+          }
+        }
+      });
+    } else {
+      voiceBtn.disabled = true;
+      voiceStatus.textContent = "Dictée auto non supportée ici : utilise le micro du clavier dans la zone texte.";
+    }
+
+    document.getElementById("calcMacrosBtn").addEventListener("click", () => {
+      const draft = {
+        ...state.metrics,
+        goalType: document.getElementById("goalType").value,
+        activity: Number(document.getElementById("activityLevel").value),
+        sex: document.getElementById("sexSelect").value,
+        age: Number(document.getElementById("ageInput").value || 0),
+        weight: Number(document.getElementById("weightInput").value || 0),
+        height: Number(document.getElementById("heightInput").value || 0)
+      };
+      const res = computeAutoTargets(draft);
+      if (!res) {
+        document.getElementById("profileSavedMsg").textContent = "Renseigne âge, poids et taille pour calculer.";
+        return;
+      }
+      state.metrics = { ...state.metrics, ...draft };
+      state.goalKcal = res.kcal;
+      state.targets = { p: res.p, c: res.c, f: res.f };
+      save();
+      render();
+      document.getElementById("profileSavedMsg").textContent =
+        `Calcul auto : ${res.kcal} kcal · P ${res.p}g / G ${res.c}g / L ${res.f}g.`;
+    });
+
+    document.getElementById("profileForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const goal = Math.max(500, Number(document.getElementById("goalKcal").value || 2000));
+      const weight = Number(document.getElementById("weightInput").value || 0);
+      const height = Number(document.getElementById("heightInput").value || 0);
+      const waist = Number(document.getElementById("waistInput").value || 0);
+      const age = Number(document.getElementById("ageInput").value || 0);
+
+      state.goalKcal = goal;
+      state.targets = {
+        p: Math.max(0, Number(document.getElementById("targetP").value || 140)),
+        c: Math.max(0, Number(document.getElementById("targetC").value || 220)),
+        f: Math.max(0, Number(document.getElementById("targetF").value || 65))
+      };
+      state.metrics = {
+        weight: weight || state.metrics.weight,
+        height: height || state.metrics.height,
+        waist: waist || state.metrics.waist,
+        age: age || state.metrics.age,
+        sex: document.getElementById("sexSelect").value,
+        activity: Number(document.getElementById("activityLevel").value || 1.375),
+        goalType: document.getElementById("goalType").value
+      };
+
+      if (weight > 0) {
+        const key = todayKey();
+        const last = state.weightHistory[state.weightHistory.length - 1];
+        if (!last || last.date !== key || Number(last.weight) !== weight) {
+          state.weightHistory.push({ date: key, weight });
+        }
+      }
+
+      save();
+      render();
+      document.getElementById("profileSavedMsg").textContent =
+        `Profil enregistré : ${goal} kcal · ${weight} kg · ${height} cm.`;
+    });
+
+    document.getElementById("checkForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const label = document.getElementById("checkInput").value.trim();
+      if (!label) return;
+      state.checklist.push({ id: String(Date.now()), label, done: false });
+      e.target.reset();
+      save();
+      render();
+    });
+
+    document.getElementById("resetChecksBtn").addEventListener("click", () => {
+      state.checklist.forEach((item) => { item.done = false; });
+      save();
+      render();
+    });
+
+    document.getElementById("aiMealBtn").addEventListener("click", async () => {
+      const text = document.getElementById("aiMealText").value.trim();
+      const apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+      if (!text) return;
+      if (!apiKey) {
+        alert("Veuillez renseigner votre clé API Gemini dans l'onglet Profil.");
+        return;
+      }
+
+      const btn = document.getElementById("aiMealBtn");
+      btn.textContent = "Calcul précis du repas...";
+      btn.disabled = true;
+
+      const prompt = `Analyse le repas suivant avec une précision maximale : "${text}".
+      CALCULE LES VALEURS EXACTES des calories et des macronutriments en te basant sur des tables de référence nutritionnelles standard (type CIQUAL/USDA) pour les portions ou poids indiqués.
+      Renvoie EXCLUSIVEMENT un tableau JSON valide d'objets, avec les clés exactes : name (nom du repas/aliment), kcal (nombre), p (protéines exactes en g), c (glucides exacts en g), f (lipides exacts en g).
+      Exemple strict : [ {"name": "Repas 1", "kcal": 450, "p": 38.5, "c": 45.0, "f": 12.0} ]`;
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }
+        );
+        const data = await res.json();
+        let aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        aiText = aiText.replace(/```json/g, "").replace(/```/g, "").trim();
+
+        const parsed = JSON.parse(aiText);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((item) => {
+            state.meals.push({
+              name: item.name || "Repas IA",
+              kcal: Number(item.kcal) || 0,
+              p: Number(item.p) || 0,
+              c: Number(item.c) || 0,
+              f: Number(item.f) || 0
+            });
+          });
+        }
+        document.getElementById("aiMealText").value = "";
+        voiceStatus.textContent = "Repas ajouté au journal.";
+        save();
+        render();
+      } catch (err) {
+        console.error(err);
+        alert("Erreur lors de l'estimation IA. Vérifiez votre clé API ou réessayez.");
+      } finally {
+        btn.textContent = "Calculer et ajouter au journal";
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("mealForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("mealName").value.trim();
+      const kcal = Number(document.getElementById("mealKcal").value);
+      const p = Number(document.getElementById("mealP").value || 0);
+      const c = Number(document.getElementById("mealC").value || 0);
+      const f = Number(document.getElementById("mealF").value || 0);
+      if (!name || !kcal) return;
+      state.meals.push({ name, kcal, p, c, f });
+      e.target.reset();
+      save();
+      render();
+    });
+
+    document.getElementById("sportForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("sportName").value.trim();
+      const minutes = Number(document.getElementById("sportMin").value);
+      if (!name || !minutes) return;
+      state.sports.push({ name, minutes });
+      e.target.reset();
+      save();
+      render();
+    });
+
+    document.getElementById("recipeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("recipeName").value.trim();
+      const notes = document.getElementById("recipeNotes").value.trim();
+      if (!name || !notes) return;
+      state.recipes.push({ name, notes });
+      e.target.reset();
+      save();
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "nutrisuivi-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || "{}"));
+          Object.assign(state, defaultData, parsed);
+          state.metrics = { ...defaultData.metrics, ...(parsed.metrics || {}) };
+          state.targets = { ...defaultData.targets, ...(parsed.targets || {}) };
+          state.days = { ...(parsed.days || {}) };
+          state.weightHistory = Array.isArray(parsed.weightHistory) ? parsed.weightHistory : [];
+          state.checklist = Array.isArray(parsed.checklist) ? parsed.checklist : [...defaultData.checklist];
+          save();
+          render();
+        } catch {}
+      };
+      reader.readAsText(file);
+    });
+
+    const keyInput = document.getElementById("geminiKeyInput");
+    keyInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+    keyInput.addEventListener("change", () => {
+      localStorage.setItem(GEMINI_KEY_STORAGE, keyInput.value.trim());
+    });
+
+    document.getElementById("copyPromptBtn").addEventListener("click", async () => {
+      const prompt = buildSummaryPrompt();
+      document.getElementById("aiOutput").value = prompt;
+      try { await navigator.clipboard.writeText(prompt); } catch {}
+    });
+
+    document.getElementById("askAiBtn").addEventListener("click", async () => {
+      const apiKey = keyInput.value.trim();
+      const out = document.getElementById("aiOutput");
+      const prompt = buildSummaryPrompt();
+      if (!apiKey) {
+        out.value = "Ajoute une clé API Gemini locale ci-dessus pour appeler l'API, ou utilise « Copier résumé pour Gemini ».\n\n" + prompt;
+        return;
+      }
+      out.value = "Analyse en cours...";
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }
+        );
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        out.value = text || JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.value = "Erreur appel IA : " + (err?.message || err);
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (document.getElementById("tab-journal").classList.contains("active")) {
+        drawGauge(state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0), Number(state.goalKcal || 2000));
+        drawChart();
+      }
+    });
+
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
