@@ -513,7 +513,15 @@
 
   <script>
     const STORAGE_KEY = "nutrisuivi_data_v1";
-    const GEMINI_KEY_STORAGE = "nutrisuivi_gemini_key_v1";
+    const GEMINI_KEY_STORAGE = "nutrisuivi_gemini_api_key";
+    const GEMINI_MODEL_STORAGE = "nutrisuivi_gemini_model";
+    // Liste de secours des modèles Gemini mis à jour
+    const GEMINI_MODELS = [
+      "gemini-2.0-flash",
+      "gemini-flash-1.5",
+      "gemini-1.5-flash"
+    ];
+
     const todayKey = () => new Date().toISOString().slice(0, 10);
 
     const defaultData = {
@@ -543,12 +551,51 @@
     const rawSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
     const state = { ...defaultData, ...rawSaved };
     state.metrics = { ...defaultData.metrics, ...(rawSaved.metrics || {}) };
-    state.targets = { ...defaultData.targets, ...(rawSaved.targets || {}) };
+    state.targets = { ...defaultData.targets, +(rawSaved.targets || {}) };
     state.days = { ...(rawSaved.days || {}) };
     state.weightHistory = Array.isArray(rawSaved.weightHistory) ? rawSaved.weightHistory : [];
     state.checklist = Array.isArray(rawSaved.checklist) ? rawSaved.checklist : [...defaultData.checklist];
 
     const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    async function appelerGemini(prompt, { expectJson = false } = {}) {
+      const apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+      if (!apiKey) {
+        throw new Error("Clé API Gemini manquante dans l'onglet Profil.");
+      }
+
+      const savedModel = localStorage.getItem(GEMINI_MODEL_STORAGE);
+      const candidates = savedModel ? [savedModel, ...GEMINI_MODELS] : GEMINI_MODELS;
+      let lastError = null;
+
+      for (const model of candidates) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const body = {
+          contents: [{ role: "user", parts: [{ text: prompt }] }],
+          ...(expectJson ? { generationConfig: { responseMimeType: "application/json" } } : {})
+        };
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          const text = (data?.candidates?.[0]?.content?.parts || [])
+            .map(p => p.text || "").join("").trim();
+          if (!text) throw new Error("Réponse vide de l'API.");
+          localStorage.setItem(GEMINI_MODEL_STORAGE, model);
+          return text;
+        }
+
+        const err = await res.text();
+        lastError = new Error(`HTTP ${res.status}: ${err}`);
+        if (res.status !== 404) break;
+      }
+      throw lastError;
+    }
 
     function syncTodayKcal() {
       state.days[todayKey()] = state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0);
@@ -895,7 +942,6 @@
       ].join("\n");
     }
 
-    // Dictée vocale du repas
     const voiceBtn = document.getElementById("voiceMealBtn");
     const voiceStatus = document.getElementById("voiceStatus");
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1035,12 +1081,7 @@
 
     document.getElementById("aiMealBtn").addEventListener("click", async () => {
       const text = document.getElementById("aiMealText").value.trim();
-      const apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
       if (!text) return;
-      if (!apiKey) {
-        alert("Veuillez renseigner votre clé API Gemini dans l'onglet Profil.");
-        return;
-      }
 
       const btn = document.getElementById("aiMealBtn");
       btn.textContent = "Calcul précis du repas...";
@@ -1052,19 +1093,9 @@
       Exemple strict : [ {"name": "Repas 1", "kcal": 450, "p": 38.5, "c": 45.0, "f": 12.0} ]`;
 
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          }
-        );
-        const data = await res.json();
-        let aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        aiText = aiText.replace(/```json/g, "").replace(/```/g, "").trim();
-
-        const parsed = JSON.parse(aiText);
+        const aiText = await appelerGemini(prompt, { expectJson: true });
+        const cleanJson = aiText.replace(/```json/g, "").replace(/```/g, "").trim();
+        const parsed = JSON.parse(cleanJson);
         if (Array.isArray(parsed)) {
           parsed.forEach((item) => {
             state.meals.push({
@@ -1082,7 +1113,7 @@
         render();
       } catch (err) {
         console.error(err);
-        alert("Erreur lors de l'estimation IA. Vérifiez votre clé API ou réessayez.");
+        alert("Erreur lors de l'estimation IA : " + err.message);
       } finally {
         btn.textContent = "Calculer et ajouter au journal";
         btn.disabled = false;
@@ -1144,7 +1175,7 @@
           const parsed = JSON.parse(String(reader.result || "{}"));
           Object.assign(state, defaultData, parsed);
           state.metrics = { ...defaultData.metrics, ...(parsed.metrics || {}) };
-          state.targets = { ...defaultData.targets, ...(parsed.targets || {}) };
+          state.targets = { ...defaultData.targets, +(parsed.targets || {}) };
           state.days = { ...(parsed.days || {}) };
           state.weightHistory = Array.isArray(parsed.weightHistory) ? parsed.weightHistory : [];
           state.checklist = Array.isArray(parsed.checklist) ? parsed.checklist : [...defaultData.checklist];
@@ -1168,26 +1199,12 @@
     });
 
     document.getElementById("askAiBtn").addEventListener("click", async () => {
-      const apiKey = keyInput.value.trim();
       const out = document.getElementById("aiOutput");
       const prompt = buildSummaryPrompt();
-      if (!apiKey) {
-        out.value = "Ajoute une clé API Gemini locale ci-dessus pour appeler l'API, ou utilise « Copier résumé pour Gemini ».\n\n" + prompt;
-        return;
-      }
       out.value = "Analyse en cours...";
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-          }
-        );
-        const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        out.value = text || JSON.stringify(data, null, 2);
+        const text = await appelerGemini(prompt, { expectJson: false });
+        out.value = text;
       } catch (err) {
         out.value = "Erreur appel IA : " + (err?.message || err);
       }
