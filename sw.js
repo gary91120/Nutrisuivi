@@ -1,4 +1,4 @@
-const CACHE_VERSION = "nutrisuivi-v4";
+const CACHE_VERSION = "nutrisuivi-v5";
 const ASSETS = [
   "./",
   "./index.html",
