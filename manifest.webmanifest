@@ -1,17 +1,25 @@
 {
+  "id": "/Nutrisuivi/",
   "name": "NutriSuivi",
   "short_name": "NutriSuivi",
-  "description": "Suivi nutritionnel, mensurations et habitudes en local.",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Suivi nutritionnel avec jauge calories, macros, graphiques 7 jours, mensurations et habitudes en local.",
+  "start_url": "/Nutrisuivi/",
+  "scope": "/Nutrisuivi/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#0b0d13",
   "theme_color": "#a855f7",
   "icons": [
     {
-      "src": "./index.html",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23a855f7'/%3E%3Cpath d='M52 132V60l40 48 40-48v72' fill='none' stroke='%23ffffff' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
       "sizes": "192x192",
-      "type": "text/html",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23a855f7'/%3E%3Cpath d='M138 352V160l118 128 118-128v192' fill='none' stroke='%23ffffff' stroke-width='36' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ]
