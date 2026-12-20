@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriSuivi</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#a855f7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --card: #141824;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #a855f7;
+      --border: rgba(255,255,255,0.09);
+    }
+    [data-theme="emerald"] { --bg: #071310; --card: #0e221c; --accent: #10b981; }
+    [data-theme="indigo"]  { --bg: #f4f6fb; --card: #ffffff; --text: #111827; --muted: #4b5563; --accent: #4f46e5; --border: rgba(17,24,39,0.1); }
+    [data-theme="sage"]    { --bg: #f5f2eb; --card: #fffdf9; --text: #1f2924; --muted: #57635c; --accent: #5f7d6a; --border: rgba(31,41,36,0.12); }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header { position: sticky; top: 0; background: var(--bg); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+    main { max-width: 680px; margin: 0 auto; padding: 16px; display: grid; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    input, select, textarea, button { border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px; font-size: 14px; }
+    input, select, textarea { background: transparent; color: var(--text); flex: 1; min-width: 110px; }
+    button { background: var(--accent); color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); }
+    nav button { background: transparent; color: var(--muted); border-radius: 0; padding: 10px 4px; font-size: 11px; }
+    nav button.active { color: var(--accent); }
+    .muted { color: var(--muted); font-size: 13px; }
+    ul { padding-left: 18px; margin: 8px 0 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>NutriSuivi</strong>
+    <select id="themeSelect" aria-label="Thème">
+      <option value="violet">Violet Nuit</option>
+      <option value="emerald">Émeraude Forêt</option>
+      <option value="indigo">Clair Indigo</option>
+      <option value="sage">Sable &amp; Sauge</option>
+    </select>
+  </header>
+
+  <main id="app"></main>
+
+  <nav>
+    <button data-tab="journal" class="active">Journal</button>
+    <button data-tab="sport">Sport</button>
+    <button data-tab="recipes">Recettes</button>
+    <button data-tab="profile">Profil</button>
+    <button data-tab="info">Infos</button>
+  </nav>
+
+  <script>
+    const KEY = "nutrisuivi_data_v1";
+    const state = Object.assign({
+      theme: "violet",
+      tab: "journal",
+      meals: [],
+      sports: [],
+      recipes: [],
+      profile: { weight: 70, height: 175, waist: 80 },
+      checklist: [
+        { id: 1, text: "Boire 1,5 L d'eau", done: false },
+        { id: 2, text: "Vérifier l'apport protéines", done: false }
+      ]
+    }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const applyTheme = () => {
+      document.documentElement.dataset.theme = state.theme;
+      document.getElementById("themeSelect").value = state.theme;
+    };
+
+    function render() {
+      applyTheme();
+      const app = document.getElementById("app");
+      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+
+      if (state.tab === "journal") {
+        const total = state.meals.reduce((s, m) => s + Number(m.kcal || 0), 0);
+        app.innerHTML = `
+          <div class="card">
+            <div class="muted">Calories du jour</div>
+            <h2 style="margin:4px 0">${total} kcal</h2>
+            <div class="row">
+              <input id="mealName" placeholder="Repas" />
+              <input id="mealKcal" type="number" placeholder="kcal" />
+              <button onclick="addMeal()">Ajouter</button>
+            </div>
+            <ul>${state.meals.map(m => `<li>${m.name} — ${m.kcal} kcal</li>`).join("")}</ul>
+          </div>`;
+      } else if (state.tab === "sport") {
+        const burned = state.sports.reduce((s, x) => s + Number(x.kcal || 0), 0);
+        app.innerHTML = `
+          <div class="card">
+            <div class="muted">Dépense sport (estimation)</div>
+            <h2 style="margin:4px 0">${burned} kcal</h2>
+            <div class="row">
+              <input id="sportName" placeholder="Activité (ex. Marche)" />
+              <input id="sportMet" type="number" step="0.1" value="4.0" placeholder="MET" />
+              <input id="sportMin" type="number" value="30" placeholder="Minutes" />
+              <button onclick="addSport()">Ajouter</button>
+            </div>
+            <ul>${state.sports.map(s => `<li>${s.name} (${s.min} min) — ${s.kcal} kcal</li>`).join("")}</ul>
+          </div>`;
+      } else if (state.tab === "recipes") {
+        app.innerHTML = `
+          <div class="card">
+            <h3>Importer une recette (texte)</h3>
+            <textarea id="recipeText" rows="4" placeholder="Colle un titre et des ingrédients..."></textarea>
+            <div class="row"><button onclick="addRecipe()">Enregistrer</button></div>
+            <ul>${state.recipes.map(r => `<li>${r}</li>`).join("")}</ul>
+          </div>`;
+      } else if (state.tab === "profile") {
+        const h = Number(state.profile.height || 175) / 100;
+        const bmi = (Number(state.profile.weight || 70) / (h * h)).toFixed(1);
+        const whtr = (Number(state.profile.waist || 80) / Number(state.profile.height || 175)).toFixed(2);
+        app.innerHTML = `
+          <div class="card">
+            <h3>Mensurations</h3>
+            <div class="row">
+              <input id="pWeight" type="number" value="${state.profile.weight}" placeholder="Poids (kg)" />
+              <input id="pHeight" type="number" value="${state.profile.height}" placeholder="Taille (cm)" />
+              <input id="pWaist" type="number" value="${state.profile.waist}" placeholder="Tour de taille (cm)" />
+              <button onclick="saveProfile()">Sauver</button>
+            </div>
+            <p class="muted">IMC : <strong>${bmi}</strong> · Ratio taille/taille : <strong>${whtr}</strong></p>
+          </div>
+          <div class="card">
+            <h3>Checklist</h3>
+            ${state.checklist.map(c => `<label style="display:block;margin:6px 0"><input type="checkbox" ${c.done ? "checked" : ""} onchange="toggleCheck(${c.id})"> ${c.text}</label>`).join("")}
+          </div>`;
+      } else {
+        app.innerHTML = `<div class="card"><h3>Infos &amp; Conseils</h3><p class="muted">Données stockées localement sur cet appareil (localStorage). Pense à incrémenter la version dans sw.js à chaque mise à jour.</p></div>`;
+      }
+    }
+
+    window.addMeal = () => {
+      const name = mealName.value.trim(); const kcal = Number(mealKcal.value);
+      if (!name || !kcal) return;
+      state.meals.push({ name, kcal }); save(); render();
+    };
+    window.addSport = () => {
+      const name = sportName.value.trim(); const met = Number(sportMet.value || 4); const min = Number(sportMin.value || 30);
+      if (!name) return;
+      const kcal = Math.round(met * Number(state.profile.weight || 70) * (min / 60));
+      state.sports.push({ name, min, kcal }); save(); render();
+    };
+    window.addRecipe = () => {
+      const t = recipeText.value.trim(); if (!t) return;
+      state.recipes.push(t.split("\n")[0].slice(0, 80)); save(); render();
+    };
+    window.saveProfile = () => {
+      state.profile = { weight: Number(pWeight.value || 70), height: Number(pHeight.value || 175), waist: Number(pWaist.value || 80) };
+      save(); render();
+    };
+    window.toggleCheck = (id) => {
+      const item = state.checklist.find(c => c.id === id);
+      if (item) { item.done = !item.done; save(); }
+    };
+
+    themeSelect.addEventListener("change", e => { state.theme = e.target.value; save(); applyTheme(); });
+    document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => { state.tab = b.dataset.tab; save(); render(); }));
+    render();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
